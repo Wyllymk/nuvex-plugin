@@ -1381,24 +1381,46 @@ class Nuvex_Challenge_Card {
     text-align: center;
 }
 
+/* ── Avg Reward — Option A: Purple Pop ── */
 .ncc-avg-reward {
-    padding: 14px 16px;
-    border-radius: 18px;
-    background: #f6f8fa;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px 24px;
+    border-radius: 20px;
+    background: #6F25C0;
+    position: relative;
+    overflow: hidden;
+    min-width: 140px;
     text-align: center;
+}
+
+.ncc-avg-reward::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    right: -12px;
+    width: 56px;
+    height: 56px;
+    background: rgba(0, 223, 128, 0.22);
+    border-radius: 50%;
 }
 
 .ncc-avg-reward small {
     display: block;
-    font-size: 12px;
-    color: #666;
+    font-size: 11px;
+    color: rgba(255, 255, 255, 0.65);
     margin-bottom: 6px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-weight: 500;
 }
 
 .ncc-avg-value {
-    font-size: 18px;
+    font-size: 22px;
     font-weight: 700;
-    color: #121212;
+    color: #00DF80;
+    line-height: 1;
 }
 
 .ncc-price-box small {
@@ -1877,7 +1899,7 @@ class Nuvex_Challenge_Card {
         if (sz.avg_reward && String(sz.avg_reward).trim() !== '') {
             avgValue.textContent = currency + esc(String(sz.avg_reward).trim());
             if (avgWrapper) {
-                avgWrapper.style.display = 'block';
+                avgWrapper.style.display = 'inline-flex';
             }
         } else if (avgWrapper) {
             avgValue.textContent = '';
