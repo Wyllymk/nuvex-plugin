@@ -1675,7 +1675,7 @@ class Nuvex_Challenge_Card {
             return '<span class="ncc-icon"><span class="ncc-icon-emoji">' . esc_html( $value ) . '</span></span>';
         } elseif ( in_array( $type, [ 'url', 'upload' ], true ) && $value !== '' ) {
             $cls  = $is_payment ? 'ncc-pay-icon' : 'ncc-icon';
-            $size = $is_payment ? 'max-width:60px!important;width:auto!important;height:auto!important' : 'width:24px!important;height:24px!important';
+            $size = $is_payment ? 'max-width:105px!important;max-height:25px!important;width:auto!important;height:auto!important' : 'width:24px!important;height:24px!important';
             return '<span class="' . $cls . '"><img src="' . esc_url( $value ) . '" alt="" style="' . $size . ';object-fit:contain" loading="lazy"></span>';
         }
         return '';
