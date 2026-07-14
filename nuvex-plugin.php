@@ -70,13 +70,37 @@ class Nuvex_Challenge_Card {
                     [ 'icon_type' => 'emoji', 'icon_value' => '🔄', 'label' => 'Refundable',        'phase1' => 'Yes',           'funded' => '/'            ],
                 ],
             ],
-            '2step' => [
-                'label'      => '2 STEP',
+            '2step_standard' => [
+                'label'      => '2 STEP STANDARD',
                 'active'     => '1',
                 'col_phase1' => 'Phase 1',
                 'col_phase2' => 'Phase 2',
                 'col_funded' => 'Funded',
-                'has_phase2' => '1',   // 2-step: Phase 1 + Phase 2 + Funded
+                'has_phase2' => '1',
+                'sizes'      => [
+                    [ 'label' => '5K',   'price' => '39',  'discount' => '29',  'link' => '#', 'active' => '1', 'featured' => '0', 'default' => '1', 'avg_reward' => '12,179', 'badge' => ''           ],
+                    [ 'label' => '10K',  'price' => '59',  'discount' => '0',   'link' => '#', 'active' => '1', 'featured' => '0', 'default' => '0', 'avg_reward' => '18,450', 'badge' => ''           ],
+                    [ 'label' => '50K',  'price' => '149', 'discount' => '0',   'link' => '#', 'active' => '1', 'featured' => '0', 'default' => '0', 'avg_reward' => '43,700', 'badge' => ''           ],
+                    [ 'label' => '100K', 'price' => '229', 'discount' => '199', 'link' => '#', 'active' => '1', 'featured' => '1', 'default' => '0', 'avg_reward' => '82,300', 'badge' => 'Best Value' ],
+                    [ 'label' => '150K', 'price' => '299', 'discount' => '0',   'link' => '#', 'active' => '1', 'featured' => '0', 'default' => '0', 'avg_reward' => '130,900', 'badge' => ''           ],
+                    [ 'label' => '200K', 'price' => '399', 'discount' => '0',   'link' => '#', 'active' => '1', 'featured' => '0', 'default' => '0', 'avg_reward' => '175,600', 'badge' => ''           ],
+                ],
+                'metrics' => [
+                    [ 'icon_type' => 'emoji', 'icon_value' => '⚡', 'label' => 'Target',            'phase1' => '8%',            'phase2' => '5%',            'funded' => '-'            ],
+                    [ 'icon_type' => 'emoji', 'icon_value' => '📉', 'label' => 'Daily Drawdown',    'phase1' => '5%',            'phase2' => '5%',            'funded' => '5%'           ],
+                    [ 'icon_type' => 'emoji', 'icon_value' => '📊', 'label' => 'Maximum Drawdown',  'phase1' => '10%',           'phase2' => '10%',           'funded' => '10%'          ],
+                    [ 'icon_type' => 'emoji', 'icon_value' => '⏱',  'label' => 'Trading Period',    'phase1' => 'No time limit', 'phase2' => 'No time limit', 'funded' => 'No time limit'],
+                    [ 'icon_type' => 'emoji', 'icon_value' => '📅', 'label' => 'Min. Trading Days', 'phase1' => '3',             'phase2' => '3',             'funded' => '3'            ],
+                    [ 'icon_type' => 'emoji', 'icon_value' => '🔄', 'label' => 'Refundable Fee',    'phase1' => 'Yes',           'phase2' => '-',             'funded' => '-'            ],
+                ],
+            ],
+            '2step_overnight' => [
+                'label'      => '2 STEP OVERNIGHT',
+                'active'     => '1',
+                'col_phase1' => 'Phase 1',
+                'col_phase2' => 'Phase 2',
+                'col_funded' => 'Funded',
+                'has_phase2' => '1',
                 'sizes'      => [
                     [ 'label' => '5K',   'price' => '39',  'discount' => '29',  'link' => '#', 'active' => '1', 'featured' => '0', 'default' => '1', 'avg_reward' => '12,179', 'badge' => ''           ],
                     [ 'label' => '10K',  'price' => '59',  'discount' => '0',   'link' => '#', 'active' => '1', 'featured' => '0', 'default' => '0', 'avg_reward' => '18,450', 'badge' => ''           ],
@@ -133,7 +157,7 @@ class Nuvex_Challenge_Card {
 
         if ( $tab === 'general' ) {
             $existing['general'] = $this->sanitize_general( $raw['general'] ?? [] );
-        } elseif ( in_array( $tab, [ '1step', '2step' ], true ) ) {
+        } elseif ( in_array( $tab, [ '1step', '2step_standard', '2step_overnight' ], true ) ) {
             $existing[ $tab ] = $this->sanitize_step( $tab, $raw[ $tab ] ?? [] );
         }
 
@@ -145,10 +169,11 @@ class Nuvex_Challenge_Card {
     /* ─── sanitize helpers ─── */
 
     private function sanitize_all( array $raw, array $existing ): array {
-        $data              = $existing;
-        $data['general']   = $this->sanitize_general( $raw['general'] ?? [] );
-        $data['1step']     = $this->sanitize_step( '1step', $raw['1step'] ?? [] );
-        $data['2step']     = $this->sanitize_step( '2step', $raw['2step'] ?? [] );
+        $data                    = $existing;
+        $data['general']         = $this->sanitize_general( $raw['general'] ?? [] );
+        $data['1step']           = $this->sanitize_step( '1step', $raw['1step'] ?? [] );
+        $data['2step_standard']  = $this->sanitize_step( '2step_standard', $raw['2step_standard'] ?? [] );
+        $data['2step_overnight'] = $this->sanitize_step( '2step_overnight', $raw['2step_overnight'] ?? [] );
         return $data;
     }
 
@@ -178,7 +203,7 @@ class Nuvex_Challenge_Card {
     }
 
     private function sanitize_step( string $key, array $s ): array {
-        $has_p2 = ( $key === '2step' ) ? '1' : '0';
+        $has_p2 = ( strpos( $key, '2step' ) !== false ) ? '1' : '0';
         $out = [
             'label'      => sanitize_text_field( $s['label']      ?? '' ),
             'active'     => isset( $s['active'] )    ? '1' : '0',
@@ -291,8 +316,8 @@ class Nuvex_Challenge_Card {
     <div class="notice notice-success is-dismissible" id="ncc-save-notice">
         <p><strong>✅ All settings saved successfully.</strong></p>
     </div>
-    <?php elseif ( in_array( $saved_tab, [ 'general', '1step', '2step' ], true ) ) :
-        $tab_labels = [ 'general' => 'General', '1step' => '1 STEP', '2step' => '2 STEP' ];
+    <?php elseif ( in_array( $saved_tab, [ 'general', '1step', '2step_standard', '2step_overnight' ], true ) ) :
+        $tab_labels = [ 'general' => 'General', '1step' => '1 STEP', '2step_standard' => '2 STEP Standard', '2step_overnight' => '2 STEP Overnight' ];
     ?>
     <div class="notice notice-success is-dismissible" id="ncc-save-notice">
         <p><strong>✅ <?php echo esc_html( $tab_labels[ $saved_tab ] ?? $saved_tab ); ?> settings saved
@@ -308,9 +333,12 @@ class Nuvex_Challenge_Card {
         <a href="#ncc-tab-1step"
             class="nav-tab <?php echo $active_tab === '1step'   ? 'nav-tab-active' : ''; ?> ncc-tab-link"
             data-tab="1step">1 STEP</a>
-        <a href="#ncc-tab-2step"
-            class="nav-tab <?php echo $active_tab === '2step'   ? 'nav-tab-active' : ''; ?> ncc-tab-link"
-            data-tab="2step">2 STEP</a>
+        <a href="#ncc-tab-2step_standard"
+            class="nav-tab <?php echo $active_tab === '2step_standard'   ? 'nav-tab-active' : ''; ?> ncc-tab-link"
+            data-tab="2step_standard">2 STEP Standard</a>
+        <a href="#ncc-tab-2step_overnight"
+            class="nav-tab <?php echo $active_tab === '2step_overnight'   ? 'nav-tab-active' : ''; ?> ncc-tab-link"
+            data-tab="2step_overnight">2 STEP Overnight</a>
     </nav>
 
     <!-- ── GENERAL TAB ─────────────────────────────── -->
@@ -384,9 +412,9 @@ class Nuvex_Challenge_Card {
     </div>
 
     <!-- ── STEP TABS ────────────────────────────────── -->
-    <?php foreach ( [ '1step', '2step' ] as $step_key ) :
+    <?php foreach ( [ '1step', '2step_standard', '2step_overnight' ] as $step_key ) :
         $step    = $s[ $step_key ];
-        $has_p2  = ( $step_key === '2step' );
+        $has_p2  = ( strpos( $step_key, '2step' ) !== false );
         $tab_cls = ( $active_tab === $step_key ) ? 'active' : '';
     ?>
     <div id="ncc-tab-<?php echo $step_key; ?>" class="ncc-tab <?php echo $tab_cls; ?>">
@@ -1690,7 +1718,7 @@ class Nuvex_Challenge_Card {
         $gen = $s['general'];
 
         $active_step_keys = array_values(
-            array_filter( [ '1step', '2step' ], function ( $k ) use ( $s ) {
+            array_filter( [ '1step', '2step_standard', '2step_overnight' ], function ( $k ) use ( $s ) {
                 return ! empty( $s[ $k ]['active'] );
             } )
         );
